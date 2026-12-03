@@ -9,7 +9,6 @@ namespace: omegaweb-next
 resources:
     - namespace.yaml
     - https://github.com/vevcom/omegaweb-next//deploy/base?ref=v26.6.1
-    - database-backup.yaml
     - phase-secret.yaml
     - redirect-https.yaml
 
