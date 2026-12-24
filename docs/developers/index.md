@@ -15,7 +15,8 @@ clusters/
 ├── prod/           # The production cluster: root app, cluster resources and one overlay per service
 │   ├── omegaweb/   # omega.ntnu.no and its sites: domains, certificate, database, Phase secrets, S3 store
 │   ├── mail/       # Mail for omega.ntnu.no: Stalwart and the webmail, the relay, the certificates
-│   └── chat/       # Chat for omega.ntnu.no: Synapse, MAS and the client, the hosts, the Phase secrets
+│   ├── chat/       # Chat for omega.ntnu.no: Synapse, MAS and the client, the hosts, the Phase secrets
+│   └── docs/       # The docs server: the docs of every repository, which omega.ntnu.no/docs is read from
 └── local/          # A k3d cluster on a workstation, for trying changes first
 platform/           # Operators the services depend on: cert-manager, CloudNativePG, Phase
 cluster/            # Cluster-wide resources: the Let's Encrypt issuer
@@ -33,6 +34,7 @@ docs/developers/    # These pages
 - [omegaweb](omegaweb/index.md): the website, its secrets, domains, store and database.
 - [mail](mail/index.md): the mail server and the webmail.
 - [chat](chat/index.md): the Matrix homeserver, its sign in and its client.
+- [The docs server](docs-server.md): the docs of every repository, for `/docs` on the website.
 
 ## Before you change something
 
@@ -50,6 +52,8 @@ These are the things that break when they are missed. Each is explained on its p
   [The webmail's host](mail/signing-in.md#the-webmails-host).
 - The host of the chat's sign in, in the chat and omegaweb overlays: see
   [Signing in](chat/signing-in.md#the-host-of-mas).
+- The release of a service, in its own overlay and in the docs server's: see [The refs](docs-server.md#the-refs).
+- The docs server's `nginx.conf`, here and in omegaweb-next: see [The overlay](docs-server.md#the-overlay).
 - Three secrets the chat and omegaweb share, and the mail admin's password: see the chat's
   [Secrets](chat/secrets.md) and the mail's [Secrets](mail/secrets.md).
 
