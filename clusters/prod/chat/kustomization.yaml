@@ -16,7 +16,8 @@ resources:
 
 configMapGenerator:
     # The server name is chat.omega.ntnu.no, which is in every user id and can never change, see
-    # README.md. The three files below name it, and the hosts Synapse and MAS are reached at.
+    # docs/developers/chat/hosts.md. The three files below name it, and the hosts Synapse and MAS
+    # are reached at.
     - name: synapse-site
       behavior: replace
       files:

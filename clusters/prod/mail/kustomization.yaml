@@ -23,7 +23,8 @@ configMapGenerator:
       files:
           - 20-site.ndjson=site.ndjson
     # Browsers reach Stalwart's JMAP api through its ingress, and sign in through omegaweb-next on
-    # the auth domain, as the client named by the webmail's own host, see README.md.
+    # the auth domain, as the client named by the webmail's own host, see
+    # docs/developers/mail/signing-in.md.
     - name: bulwark-config
       behavior: merge
       literals:
