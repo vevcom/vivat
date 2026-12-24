@@ -1,0 +1,298 @@
+# nginx over a tree of links, and one git-sync container per repository, which keeps a checkout of its
+# docs/ at the ref in kustomization.yaml and follows the ref when it moves. publish.sh links each
+# checkout into the tree as users/<source> and developers/<source>. All the repositories are public,
+# so there is no credential here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: docs
+spec:
+    replicas: 1
+    # The old pod serves until the new one is ready, which is when it has fetched every source. So a
+    # ref that does not exist keeps the new pod unready and the old one serving, and that is
+    # intended: the log of that source's git-sync container says what is wrong.
+    strategy:
+        rollingUpdate:
+            maxUnavailable: 0
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: docs
+    template:
+        metadata:
+            labels:
+                app.kubernetes.io/name: docs
+        spec:
+            automountServiceAccountToken: false
+            securityContext:
+                runAsNonRoot: true
+                # git-sync's own user. Its group owns the volumes, and every container is in it.
+                runAsUser: 65533
+                runAsGroup: 65533
+                fsGroup: 65533
+                seccompProfile:
+                    type: RuntimeDefault
+                # nginx listens on port 80 without being root.
+                sysctls:
+                    - name: net.ipv4.ip_unprivileged_port_start
+                      value: "80"
+            # The disk is shared with the production databases, so every emptyDir has a limit, far above
+            # what it holds: a checkout is a few MB. A pod that exceeds one is evicted, and a new one
+            # starts from nothing.
+            volumes:
+                - name: checkouts
+                  emptyDir:
+                      sizeLimit: 512Mi
+                - name: tree
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: nginx-config
+                  configMap:
+                      name: docs-nginx
+                - name: nginx-cache
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: nginx-run
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: git-sync-files
+                  configMap:
+                      name: git-sync-files
+                      defaultMode: 0555
+                # git-sync's home, where it writes its git config, so each container has its own.
+                - name: tmp-omegaweb
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: tmp-mail
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: tmp-chat
+                  emptyDir:
+                      sizeLimit: 32Mi
+                - name: tmp-infrastructure
+                  emptyDir:
+                      sizeLimit: 32Mi
+            containers:
+                - name: nginx
+                  # The image omegaweb-next's development server runs.
+                  image: nginx:1.30.9-alpine
+                  ports:
+                      - name: http
+                        containerPort: 80
+                  # The links in the tree lead into the checkouts, so both are mounted, and the
+                  # checkouts at the same path as in the git-sync containers.
+                  volumeMounts:
+                      - name: tree
+                        mountPath: /usr/share/nginx/docs
+                        readOnly: true
+                      - name: checkouts
+                        mountPath: /checkouts
+                        readOnly: true
+                      - name: nginx-config
+                        mountPath: /etc/nginx/conf.d
+                        readOnly: true
+                      - name: nginx-cache
+                        mountPath: /var/cache/nginx
+                      - name: nginx-run
+                        mountPath: /run
+                  # Ready when publish.sh has run for every source, which leaves a file for each outside
+                  # what nginx serves, and nginx answers. The app keeps a listing for some minutes, so it
+                  # should not meet one where a source is missing only because it is not fetched yet.
+                  readinessProbe:
+                      exec:
+                          command:
+                              - sh
+                              - -c
+                              - >-
+                                  cd /checkouts/.synced
+                                  && test -f omegaweb
+                                  && test -f mail
+                                  && test -f chat
+                                  && test -f infrastructure
+                                  && wget -q -T 3 -O /dev/null http://127.0.0.1/developers/
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                  # Asks nothing of the sources, since a restart of nginx fetches none of them.
+                  livenessProbe:
+                      httpGet:
+                          path: /
+                          port: http
+                      periodSeconds: 20
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 128Mi
+                  securityContext:
+                      # The image's own nginx user.
+                      runAsUser: 101
+                      runAsGroup: 101
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                - name: git-sync-omegaweb
+                  image: registry.k8s.io/git-sync/git-sync:v4.8.1
+                  args:
+                      - --repo=https://github.com/vevcom/omegaweb-next
+                      - --ref=$(REF)
+                      - --root=/checkouts/omegaweb
+                  envFrom:
+                      - configMapRef:
+                            name: git-sync-settings
+                  env:
+                      - name: SOURCE
+                        value: omegaweb
+                      - name: REF
+                        valueFrom:
+                            configMapKeyRef:
+                                name: docs-refs
+                                key: omegaweb
+                  volumeMounts:
+                      - name: checkouts
+                        mountPath: /checkouts
+                      - name: tree
+                        mountPath: /tree
+                      - name: git-sync-files
+                        mountPath: /files
+                        readOnly: true
+                      - name: tmp-omegaweb
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                - name: git-sync-mail
+                  image: registry.k8s.io/git-sync/git-sync:v4.8.1
+                  args:
+                      - --repo=https://github.com/vevcom/mail-infrastructure
+                      - --ref=$(REF)
+                      - --root=/checkouts/mail
+                  envFrom:
+                      - configMapRef:
+                            name: git-sync-settings
+                  env:
+                      - name: SOURCE
+                        value: mail
+                      - name: REF
+                        valueFrom:
+                            configMapKeyRef:
+                                name: docs-refs
+                                key: mail
+                  volumeMounts:
+                      - name: checkouts
+                        mountPath: /checkouts
+                      - name: tree
+                        mountPath: /tree
+                      - name: git-sync-files
+                        mountPath: /files
+                        readOnly: true
+                      - name: tmp-mail
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                - name: git-sync-chat
+                  image: registry.k8s.io/git-sync/git-sync:v4.8.1
+                  args:
+                      - --repo=https://github.com/vevcom/chat-infrastructure
+                      - --ref=$(REF)
+                      - --root=/checkouts/chat
+                  envFrom:
+                      - configMapRef:
+                            name: git-sync-settings
+                  env:
+                      - name: SOURCE
+                        value: chat
+                      - name: REF
+                        valueFrom:
+                            configMapKeyRef:
+                                name: docs-refs
+                                key: chat
+                  volumeMounts:
+                      - name: checkouts
+                        mountPath: /checkouts
+                      - name: tree
+                        mountPath: /tree
+                      - name: git-sync-files
+                        mountPath: /files
+                        readOnly: true
+                      - name: tmp-chat
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                - name: git-sync-infrastructure
+                  image: registry.k8s.io/git-sync/git-sync:v4.8.1
+                  args:
+                      - --repo=https://github.com/vevcom/vivat
+                      - --ref=$(REF)
+                      - --root=/checkouts/infrastructure
+                  envFrom:
+                      - configMapRef:
+                            name: git-sync-settings
+                  env:
+                      - name: SOURCE
+                        value: infrastructure
+                      - name: REF
+                        valueFrom:
+                            configMapKeyRef:
+                                name: docs-refs
+                                key: infrastructure
+                  volumeMounts:
+                      - name: checkouts
+                        mountPath: /checkouts
+                      - name: tree
+                        mountPath: /tree
+                      - name: git-sync-files
+                        mountPath: /files
+                        readOnly: true
+                      - name: tmp-infrastructure
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: docs
+spec:
+    selector:
+        app.kubernetes.io/name: docs
+    ports:
+        - name: http
+          port: 80
+          targetPort: http

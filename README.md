@@ -20,6 +20,7 @@ A service's own repo holds the generic shape of an installation, and the overlay
 | omegaweb | [omegaweb-next](https://github.com/vevcom/omegaweb-next) | `clusters/prod/omegaweb` | [omegaweb](docs/developers/omegaweb/index.md) |
 | mail | [mail-infrastructure](https://github.com/vevcom/mail-infrastructure) | `clusters/prod/mail` | [mail](docs/developers/mail/index.md) |
 | chat | [chat-infrastructure](https://github.com/vevcom/chat-infrastructure) | `clusters/prod/chat` | [chat](docs/developers/chat/index.md) |
+| docs server | None, the manifests are here | `clusters/prod/docs` | [The docs server](docs/developers/docs-server.md) |
 
 ## Documentation
 

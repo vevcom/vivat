@@ -16,5 +16,9 @@ them with the `ghcr-pull` secret, [made by hand](../clusters/production.md#the-s
 and the variable `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and opens the pull request here with
 [the deploy app](../releasing.md#the-deploy-app).
 
-The release is named three times in `kustomization.yaml`, and all three move together: the `ref` of the
-base, and the `newTag` of each image.
+The release is named in four places, and all four move together:
+
+- Three in `clusters/prod/omegaweb/kustomization.yaml`, which the pull request moves: the `ref` of the base, and the
+  `newTag` of each image.
+- The `omegaweb` line of `docs-refs` in `clusters/prod/docs/kustomization.yaml`, which is moved by hand, see
+  [The refs](../docs-server.md#the-refs).

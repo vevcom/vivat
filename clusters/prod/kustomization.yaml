@@ -9,3 +9,4 @@ resources:
     - omegaweb.yaml
     - mail.yaml
     - chat.yaml
+    - docs.yaml

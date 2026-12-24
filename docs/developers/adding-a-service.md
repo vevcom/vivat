@@ -16,7 +16,9 @@
 6. **Releases.** Give the repository a `release.yml` that opens the pull request here, see
    [Releasing a service](releasing.md).
 7. **The docs.** Add a folder for the service here, and a line for it in the tables of
-   [How it fits together](how-it-fits-together.md) and `README.md`.
+   [How it fits together](how-it-fits-together.md) and `README.md`. The docs in the service's own repository
+   are shown on the website once the docs server has them, see
+   [Adding a repository](docs-server.md#adding-a-repository).
 
 `.github/workflows/validate.yml` checks every directory under `clusters/prod/`, so a new overlay needs
 nothing there.
