@@ -1,0 +1,55 @@
+# The docs server: the docs/ of every vevcom repository in one tree, which omegaweb-next reads and
+# shows at /docs. There is no base in another repository, the manifests are all here.
+# network-policy.yaml keeps all but omegaweb-next away from it. See docs/developers/docs-server.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docs
+
+resources:
+    - namespace.yaml
+    - docs.yaml
+    - network-policy.yaml
+
+configMapGenerator:
+    # The ref each repository's docs are shown at. Those of a service are at the release that runs,
+    # so a line here is moved together with the ref in clusters/prod/<service>/kustomization.yaml.
+    # The comment lines between them keep two pull requests that each move one ref from conflicting,
+    # and let one of them be reverted after the other.
+    - name: docs-refs
+      literals:
+          # omegaweb-next
+          - omegaweb=v26.6.2
+          # mail-infrastructure
+          - mail=v26.2.0
+          # chat-infrastructure
+          - chat=v26.1.0
+          # vivat
+          - infrastructure=main
+    # nginx.conf is a copy of docs-server/nginx.conf in omegaweb-next, which its development server
+    # runs with, and must stay the same as that file.
+    - name: docs-nginx
+      files:
+          - default.conf=nginx.conf
+    - name: git-sync-files
+      files:
+          - publish.sh
+          - sparse-checkout
+    # What the git-sync containers have in common. They fetch only the last commit, and of its files
+    # only those they check out, since omegaweb-next is large. They try again for as long as a ref cannot be
+    # fetched, so one repository's fault does not restart the pod. A checkout is kept for an hour
+    # after a new one has taken its place, so the links to it hold until publish.sh has moved them.
+    # The log has what publish.sh prints only from verbosity 1, which adds nothing to a look that
+    # finds no new commit.
+    - name: git-sync-settings
+      literals:
+          - GITSYNC_DEPTH=1
+          - GITSYNC_FILTER=blob:none
+          - GITSYNC_SUBMODULES=off
+          - GITSYNC_SPARSE_CHECKOUT_FILE=/files/sparse-checkout
+          - GITSYNC_EXECHOOK_COMMAND=/files/publish.sh
+          - GITSYNC_STALE_WORKTREE_TIMEOUT=1h
+          - GITSYNC_INIT_PERIOD=10s
+          - GITSYNC_PERIOD=60s
+          - GITSYNC_MAX_FAILURES=-1
+          - GITSYNC_VERBOSE=1

@@ -13,10 +13,10 @@ helm repo add argo https://argoproj.github.io/argo-helm
 helm install argocd argo/argo-cd --version 10.10.5 --namespace argocd --create-namespace --wait
 ```
 
-**Do not set k3s up with `--disable-network-policy`.** Two ports are kept to omegaweb-next alone by a
+**Do not set k3s up with `--disable-network-policy`.** Three ports are kept to omegaweb-next alone by a
 NetworkPolicy, which k3s enforces: the mail server's
-[listener for the application](../mail/application.md#who-reaches-the-listener) and MAS's
-[admin api](../chat/signing-in.md#the-admin-api).
+[listener for the application](../mail/application.md#who-reaches-the-listener), MAS's
+[admin api](../chat/signing-in.md#the-admin-api) and [the docs server](../docs-server.md#who-reaches-it).
 
 ## The secrets made by hand
 

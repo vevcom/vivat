@@ -1,0 +1,26 @@
+# The docs server, which omega.ntnu.no/docs is read from: the overlay in clusters/prod/docs, which
+# holds the manifests itself and names the ref each repository's docs are shown at.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: docs
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: "0"
+spec:
+    project: default
+    source:
+        repoURL: https://github.com/vevcom/vivat.git
+        path: clusters/prod/docs
+        targetRevision: main
+    destination:
+        server: https://kubernetes.default.svc
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        retry:
+            limit: 10
+            backoff:
+                duration: 30s
+                maxDuration: 5m
