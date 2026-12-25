@@ -18,7 +18,7 @@ A new host needs nothing at Feide.
 
 ## The auth domain
 
-`login.omega.ntnu.no` is the auth domain, the entry marked `"auth": true`. Everyone signs in there, and
+The auth domain is the entry in `sites.json` marked `"auth": true`. Everyone signs in there, and
 every site's domain gets its own session from it through the app's OpenID Connect provider, see
 omegaweb-next's
 [Signing in](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/production/signing-in.md).
@@ -27,11 +27,11 @@ It belongs to no site and serves nothing but the sign in, sign up and password p
 So Feide is registered once, with this address:
 
 ```
-https://login.omega.ntnu.no/api/auth/callback/feide
+https://<auth domain>/api/auth/callback/feide
 ```
 
 The mail and the chat sign their users in there too, and name it in their overlays:
 `clusters/prod/mail/site.ndjson`, `clusters/prod/mail/kustomization.yaml` and
 `clusters/prod/chat/mas-site.yaml`. Moving the auth domain means changing those and Feide as well.
 
-If the file marked no auth domain, `omega.ntnu.no` would sign users in.
+If the file marked no auth domain, the main domain of Omega's site would sign users in.

@@ -51,17 +51,17 @@ running, managed by nothing, until it is removed by hand.
 ## The order of a sync
 
 Applications sync in waves, by the annotation `argocd.argoproj.io/sync-wave`: the operators and the
-cluster resources are in wave -1, and the services in wave 0. The first sync of a fresh cluster still
-runs before the operators' resource types exist, so the root, `cluster` and service applications retry
-up to 10 times.
+cluster resources come before the services. The first sync of a fresh cluster still runs before the
+operators' resource types exist, so the root, `cluster` and service applications retry for a while.
 
-Within a service its own manifests decide the order:
+Within a service its own manifests decide the order, by the same annotation, in the service's `deploy/base` and in the
+overlay here. What waits for what:
 
 | Service | The order |
 |---|---|
-| omegaweb | The database, the secrets and the settings (-3), the migrations and the store volume (-1), then the app and the worker (0) |
-| mail | The secrets (-1), Stalwart and the webmail (0), then the job that applies the mail server's plans (1) |
-| chat | The database (-3), MAS's database in it (-2), the secrets (-1), then Synapse, MAS and the client (0) |
-| The docs server | Everything at once (0) |
+| omegaweb | The database, the secrets and the settings, then the migrations and the store's volume, then the app and the worker |
+| mail | The secrets, then Stalwart and the webmail, then the job that applies the mail server's plans |
+| chat | The database, then MAS's database in it, then the secrets, then Synapse, MAS and the client |
+| The docs server | Everything at once |
 
 A step that fails stops the sync. So when a migration of omegaweb fails, the old pods keep serving.

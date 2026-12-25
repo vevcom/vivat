@@ -8,31 +8,28 @@ it, in the namespace `omegaweb-next`.
 - [Secrets](secrets.md): the environment from Phase, and the restart a change needs.
 - [Domains](domains.md): the sites' hosts, the auth domain, and adding a host.
 - [The store](store.md): the S3 bucket of the uploaded files.
-- [The database](database.md): its size, and what its backups need.
+- [The database](database.md): where it comes from, and the files that are ours.
 - [Releases](releases.md): the images, and why they are private.
 
 ## The overlay
 
-| File in `clusters/prod/omegaweb` | What it is for |
+| File in `clusters/prod/omegaweb` | What to think of |
 |---|---|
-| `kustomization.yaml` | The release, named by the base's `ref` and the tag of the two images, and the settings that are no secret |
-| `sites.json` | The hosts of each site, and the auth domain |
-| `ingress-patch.yaml` | Routes every host in `sites.json` and lists it on the certificate |
-| `phase-secret.yaml` | Where the environment comes from in Phase |
-| `database-patch.yaml` | The size of the database's volume |
-| `database-backup.yaml` | The manifest of the daily backup, see [The database](database.md) |
-| `redirect-https.yaml` | Sends HTTP to HTTPS |
-| `namespace.yaml` | The namespace |
+| `kustomization.yaml` | Names the release in [three places](releases.md), and has [the settings](#the-settings) that are no secret |
+| `sites.json`, `ingress-patch.yaml` | They name the same hosts, and [must agree](domains.md) |
+| `database-patch.yaml`, `database-backup.yaml` | What is ours of [the database](database.md) |
+
+The other files are [the usual ones](../adding-a-service.md#the-usual-files-of-an-overlay).
 
 ## The settings
 
-The settings that are no secret are the `omegaweb-next-config` literals in `kustomization.yaml`. A key
-there wins over the same key in Phase.
+The settings that are no secret are the `omegaweb-next-config` literals in `kustomization.yaml`. **A key there wins over the
+same key in Phase.** Some of them must agree with another overlay:
 
-| Setting | What it is | More |
-|---|---|---|
-| `STORE_S3_ENDPOINT`, `STORE_S3_BUCKET` | The bucket of the uploaded files | [The store](store.md) |
-| `EMAIL_WEBMAIL_URL` | The webmail. Its host must be the same as in the mail overlay | [The webmail's host](../mail/signing-in.md#the-webmails-host) |
-| `CHAT_AUTH_URL` | The chat's sign in. Its host must be the same as in the chat overlay | [The host of MAS](../chat/signing-in.md#the-host-of-mas) |
-| `CHAT_CLIENT_URL` | The chat client, which omegaweb-next links its users to | [Hosts](../chat/hosts.md) |
-| `CHAT_HOMESERVER_URL`, `CHAT_MAS_URL`, `CHAT_SERVER_NAME` | The homeserver, as omegaweb-next reaches it inside the cluster | [The admin api](../chat/signing-in.md#the-admin-api) |
+- the host of `EMAIL_WEBMAIL_URL` with the mail's, see [The webmail's host](../mail/signing-in.md#the-webmails-host),
+- the host of `CHAT_AUTH_URL` with the chat's, see [The host of MAS](../chat/signing-in.md#the-host-of-mas),
+- `CHAT_SERVER_NAME` and the host of `CHAT_CLIENT_URL` with the chat's, see
+  [The server name](../chat/hosts.md#the-server-name).
+
+The bucket is under [The store](store.md), and how the app reaches the homeserver under
+[The admin api](../chat/signing-in.md#the-admin-api).

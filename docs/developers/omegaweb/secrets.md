@@ -1,15 +1,15 @@
 # Secrets of omegaweb
 
-**After changing a secret in Phase, wait a minute and restart the app**:
+**After changing a secret in Phase, wait until the operator [has read it](../platform.md#secrets-from-phase), and restart
+the app**:
 
 ```bash
 kubectl -n omegaweb-next rollout restart deployment
 ```
 
 The app's environment lives in Phase. The Phase operator reads it into the `omegaweb-next-env` secret, as
-set up in `clusters/prod/omegaweb/phase-secret.yaml`, and keeps it in sync, reading Phase every 60 seconds. A
-pod started before that gets the old value, so wait the minute, or check that `omegaweb-next-env` has the new
-value. The operator does not restart the app, since Argo CD would revert its edit to the Deployment.
+set up in `clusters/prod/omegaweb/phase-secret.yaml`, and keeps it in sync. It does not restart the app, since Argo CD would
+revert its edit to the Deployment.
 
 The variables are those of `.env.default` in omegaweb-next. These have to match something outside the app:
 

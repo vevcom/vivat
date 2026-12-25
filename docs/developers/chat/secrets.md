@@ -5,20 +5,19 @@
 The chat app in Phase holds these keys, which the operator writes to the `chat-env` secret as set up in
 `clusters/prod/chat/phase-secret.yaml`. What each is for is in chat-infrastructure's README.
 
-| Key | Made with | Who reads it |
+| Key | Made with | Restart after a change |
 |---|---|---|
 | `SYNAPSE_MACAROON_SECRET`, `SYNAPSE_FORM_SECRET` | `openssl rand -base64 32`, one each | Synapse |
 | `MAS_SHARED_SECRET` | `openssl rand -base64 32` | Synapse and MAS |
-| `MAS_ENCRYPTION_SECRET` | `openssl rand -hex 32`. It can never change | MAS |
+| `MAS_ENCRYPTION_SECRET` | `openssl rand -hex 32` | It can never change |
 | `MAS_SIGNING_KEY` | `openssl genrsa 2048`, the whole PEM with its line breaks | MAS |
 | `CHAT_AS_TOKEN`, `CHAT_HS_TOKEN` | `openssl rand -base64 32`, one each | Synapse and omegaweb-next |
 | `CHAT_MAS_CLIENT_SECRET` | `openssl rand -base64 32` | MAS and omegaweb-next |
 
 ## After changing a secret
 
-**A secret changed in Phase is not in use until those who read it are restarted.** The operator reads Phase
-every 60 seconds, so wait a minute after the change, or check that `chat-env` has the new value. Then restart
-those the table names:
+**A secret changed in Phase is not in use until those who read it are restarted.** Wait until the operator
+[has read it](../platform.md#secrets-from-phase), and restart those the table names:
 
 ```bash
 kubectl -n chat rollout restart statefulset/synapse
