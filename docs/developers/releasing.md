@@ -6,12 +6,15 @@ merged to `main` of a service's repository reaches production until a release na
 1. Publish a GitHub release of the service's repository.
 2. Its `release.yml` opens a pull request here, on the branch `deploy/<service>-<tag>`, that points the
    overlay at the release: the ref the base is pulled at, and the image tags where the service builds
-   images. Only omegaweb-next does. Mail and chat run upstream images, pinned in their bases.
+   images. Only omegaweb-next does. Mail and chat run upstream images, pinned in their bases. The overlay of mail pins one
+   too, `stalwartlabs/cli`, which the pull request does not move: a new version in the base is written in
+   `clusters/prod/mail/kustomization.yaml` by hand.
 3. `.github/workflows/validate.yml` runs on the pull request and checks the built manifests against their
    schemas. `PhaseSecret` resources are not checked, since there is no schema for them.
 4. **Read the pull request's diff before you merge it**: the `ref`, and the image tags where there are any, are
    those of the release you mean to deploy.
-5. Move the ref of the service's docs in the same pull request, see [The refs](docs-server.md#the-refs).
+5. See that the pull request moves the ref of the service's docs too. That of the chat is moved by hand, see
+   [The refs](docs-server.md#the-refs).
 6. Merge it, and Argo CD applies it.
 
 A release marked as a pre-release opens no pull request.

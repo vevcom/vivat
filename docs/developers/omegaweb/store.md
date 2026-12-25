@@ -5,10 +5,7 @@ resized variants of the images are on a volume in the cluster, since they can be
 bucket refuses is kept on the volume instead, until the app can move it. How the app chooses, and what to do
 before taking the bucket away, is in omegaweb-next's `deploy/README.md`.
 
-The bucket is named in `clusters/prod/omegaweb/kustomization.yaml`:
-
-- `STORE_S3_ENDPOINT` is `https://s3.trd1.stack.it.ntnu.no`.
-- `STORE_S3_BUCKET` is the bucket.
+The bucket is `STORE_S3_ENDPOINT` and `STORE_S3_BUCKET` in `clusters/prod/omegaweb/kustomization.yaml`.
 
 ## The keys
 
@@ -19,8 +16,7 @@ credentials, made with:
 openstack ec2 credentials create
 ```
 
-EC2 keys reach every bucket in the project, so the database backups use the same ones, see
-[The database](database.md).
+EC2 keys reach every bucket in the project, so the same ones are for the backups of [the database](database.md).
 
 ## Keeping the files safe
 
@@ -30,7 +26,7 @@ Both of these are done by hand, outside this repository.
 
 ```bash
 aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled \
-    --endpoint-url https://s3.trd1.stack.it.ntnu.no
+    --endpoint-url <endpoint>
 ```
 
 **Copy the bucket somewhere else nightly** with `rclone copy`, since NTNU does not back it up. Use `copy`,
