@@ -29,7 +29,7 @@ docs/developers/    # These pages
   order things are applied in.
 - [Releasing a service](releasing.md): how a release reaches production, and how to roll back.
 - [Adding a service](adding-a-service.md).
-- [The platform](platform.md): the operators and the certificate issuer.
+- [The platform](platform.md): the operators, how secrets come from Phase, and the certificate issuer.
 - [Clusters](clusters/index.md): setting up the production cluster, and trying changes locally.
 - [omegaweb](omegaweb/index.md): the website, its secrets, domains, store and database.
 - [mail](mail/index.md): the mail server and the webmail.
@@ -69,5 +69,15 @@ These are the things that break when they are missed. Each is explained on its p
 ## Writing docs
 
 The same rules hold here as in omegaweb-next, see its
-[Writing docs](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md).
-`.github/workflows/docs.yml` checks them on every pull request that touches the docs or `README.md`.
+[Writing docs](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md). Two of them matter most here:
+
+- **Explain and point, do not repeat.** A page says what a manifest is for, why it is as it is and what must agree with it,
+  and names the file. It does not repeat what the file says clearly, such as a host, a port or a size. What is in no file,
+  such as a DNS record or a key in Phase, stays on the page.
+- **Do not name what another repository sets.** The page says that the other one sets it, and links to its docs. Our domains
+  and hosts are set here, so a page points to the manifest that names them.
+
+The long form is under
+[Explain and point, do not repeat](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md#explain-and-point-do-not-repeat).
+
+`.github/workflows/docs.yml` checks the titles, links, folders and names on every pull request that touches the docs or `README.md`.

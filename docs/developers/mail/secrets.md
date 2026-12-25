@@ -3,9 +3,9 @@
 The mail app in Phase holds one secret, `STALWART_ADMIN_PASSWORD`: the password of `admin`. These log in with
 it:
 
-- Stalwart's admin ui, at `https://sanctus.omega.ntnu.no/admin`,
+- Stalwart's admin ui, under `/admin` on [its host](index.md#the-hosts),
 - the provision job,
-- the weekly job that has Stalwart [read its certificate again](index.md#the-certificate),
+- the job that has Stalwart [read its certificate again](index.md#the-certificate),
 - omegaweb-next's sync.
 
 **The same value is in omegaweb-next's Phase app** as `EMAIL_ADMIN_PASSWORD`, see
@@ -13,8 +13,8 @@ it:
 
 The operator writes it to the `mail-env` secret, as set up in `clusters/prod/mail/phase-secret.yaml`.
 **Stalwart reads it when it starts, so a changed password needs a restart** of Stalwart, and of
-[omegaweb-next](../omegaweb/secrets.md). The operator reads Phase every 60 seconds, so wait a minute after the
-change, or check that `mail-env` has the new value, before you restart:
+[omegaweb-next](../omegaweb/secrets.md). Wait until the operator [has read it](../platform.md#secrets-from-phase) before you
+restart:
 
 ```bash
 kubectl -n mail rollout restart statefulset/stalwart

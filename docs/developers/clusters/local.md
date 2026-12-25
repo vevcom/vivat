@@ -9,8 +9,8 @@ k3d cluster delete omegaweb-next     # deletes the local cluster and its data
 ./deploy/k3d/up.sh --argocd
 ```
 
-The site is then at `http://omegaweb-next.localhost:8080`.
-What you need installed, and how to open Argo CD's own page, is in omegaweb-next's `deploy/README.md`.
+The address the site is then at, what you need installed, and how to open Argo CD's own page, is in omegaweb-next's
+[`deploy/README.md`](https://github.com/vevcom/omegaweb-next/blob/main/deploy/README.md#trying-it-locally).
 
 ## Which branch it deploys
 
