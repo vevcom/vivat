@@ -58,6 +58,14 @@ images:
 patches:
     - path: ingress-patch.yaml
     - path: database-patch.yaml
+    # Told to stop, the worker finishes the mails it has in hand, which may take four minutes.
+    - target:
+          kind: Deployment
+          name: omegaweb-next-worker
+      patch: |-
+          - op: add
+            path: /spec/template/spec/terminationGracePeriodSeconds
+            value: 300
     # The images are private because the build bakes in NEXT_SERVER_ACTIONS_ENCRYPTION_KEY.
     # ghcr-pull is created by hand, like phase-service-token.
     - target:
