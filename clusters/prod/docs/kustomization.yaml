@@ -23,7 +23,7 @@ configMapGenerator:
           # mail-infrastructure
           - mail=v26.2.1
           # chat-infrastructure
-          - chat=v26.1.0
+          - chat=v26.1.1
           # vivat
           - infrastructure=main
     # nginx.conf is a copy of docs-server/nginx.conf in omegaweb-next, which its development server

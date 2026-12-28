@@ -9,7 +9,7 @@ namespace: chat
 
 resources:
     - namespace.yaml
-    - https://github.com/vevcom/chat-infrastructure//deploy/base?ref=v26.1.0
+    - https://github.com/vevcom/chat-infrastructure//deploy/base?ref=v26.1.1
     - phase-secret.yaml
     - redirect-https.yaml
     - admin-api.yaml
