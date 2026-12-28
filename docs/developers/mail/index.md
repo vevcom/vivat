@@ -7,7 +7,8 @@ The [Bulwark](https://bulwarkmail.org) webmail shows an alias's mailbox to those
 receive the alias's mail, signed in with their omegaweb-next account.
 
 What that is in Kubernetes is `deploy/base` in
-[mail-infrastructure](https://github.com/vevcom/mail-infrastructure), whose README explains the mail server
+[mail-infrastructure](https://github.com/vevcom/mail-infrastructure), whose
+[pages](https://github.com/vevcom/mail-infrastructure/blob/main/docs/developers/index.md) explain the mail server
 itself. `clusters/prod/mail` is our installation of it, in the namespace `mail`.
 
 - [Secrets](secrets.md): the one password, and where it is used.
