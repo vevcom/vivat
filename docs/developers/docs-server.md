@@ -108,8 +108,8 @@ on the pod has to be added there.
 | GitHub does not answer later | The docs as they were |
 | The server is down | The pages the app has kept, and an error for the rest |
 
-The releases of the three services that `docs-refs` names now have neither folder. So only `infrastructure` is shown,
-and the tab for users is empty, until a release has them.
+A release that has neither folder is only left out. So a service whose `docs-refs` line names one is not shown until a
+release of it has them.
 
 Until the first fetch of a source succeeds, git-sync looks more often than it does after, see `git-sync-settings`. An
 attempt may itself take up to two minutes, git-sync's own limit, when GitHub does not answer.
