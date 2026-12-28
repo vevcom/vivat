@@ -12,7 +12,7 @@ namespace: mail
 
 resources:
     - namespace.yaml
-    - https://github.com/vevcom/mail-infrastructure//deploy/base?ref=v26.2.0
+    - https://github.com/vevcom/mail-infrastructure//deploy/base?ref=v26.2.1
     - phase-secret.yaml
     - redirect-https.yaml
     - application-listener.yaml
