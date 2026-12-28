@@ -58,10 +58,9 @@ The refs are the `docs-refs` literals in `clusters/prod/docs/kustomization.yaml`
 ```
 
 **The ref of a service's docs moves with its release**, so that the docs describe what runs. It must be the same as
-the release in the service's own overlay. The `release.yml` of omegaweb-next and of mail-infrastructure moves its own
-line, in the pull request that deploys the release. No workflow moves `chat` or `infrastructure`. Change `chat` by hand in
-the pull request that deploys a release of the chat. A release made before its workflow did this needs the line moved by
-hand too.
+the release in the service's own overlay. The `release.yml` of each service's repository moves its own line, in the pull
+request that deploys the release. A release made before its workflow did this needs the line moved by hand. No workflow
+moves `infrastructure`.
 
 Reverting the pull request that deployed a release then moves the docs back too. If the line was moved in another pull
 request, a rollback needs it moved back by hand.

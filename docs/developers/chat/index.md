@@ -8,7 +8,8 @@ spaces omegaweb-next decides. It is three parts:
 - the [Element Web](https://github.com/element-hq/element-web) client.
 
 What that is in Kubernetes is `deploy/base` in
-[chat-infrastructure](https://github.com/vevcom/chat-infrastructure), whose README explains the chat itself.
+[chat-infrastructure](https://github.com/vevcom/chat-infrastructure), whose
+[pages](https://github.com/vevcom/chat-infrastructure/blob/main/docs/developers/index.md) explain the chat itself.
 `clusters/prod/chat` is our installation of it, in the namespace `chat`.
 
 - [Hosts and the server name](hosts.md): the three hosts, and the name that can never change.
