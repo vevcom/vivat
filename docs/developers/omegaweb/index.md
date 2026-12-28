@@ -29,7 +29,8 @@ same key in Phase.** Some of them must agree with another overlay:
 - the host of `EMAIL_WEBMAIL_URL` with the mail's, see [The webmail's host](../mail/signing-in.md#the-webmails-host),
 - the host of `CHAT_AUTH_URL` with the chat's, see [The host of MAS](../chat/signing-in.md#the-host-of-mas),
 - `CHAT_SERVER_NAME` and the host of `CHAT_CLIENT_URL` with the chat's, see
-  [The server name](../chat/hosts.md#the-server-name).
+  [The server name](../chat/hosts.md#the-server-name),
+- `DOCS_URL` with the Service and the namespace of [the docs server](../docs-server.md).
 
 The bucket is under [The store](store.md), and how the app reaches the homeserver under
 [The admin api](../chat/signing-in.md#the-admin-api).
