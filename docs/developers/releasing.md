@@ -11,7 +11,8 @@ merged to `main` of a service's repository reaches production until a release na
    schemas. `PhaseSecret` resources are not checked, since there is no schema for them.
 4. **Read the pull request's diff before you merge it**: the `ref`, and the image tags where there are any, are
    those of the release you mean to deploy.
-5. Merge it, and Argo CD applies it.
+5. Move the ref of the service's docs in the same pull request, see [The refs](docs-server.md#the-refs).
+6. Merge it, and Argo CD applies it.
 
 A release marked as a pre-release opens no pull request.
 

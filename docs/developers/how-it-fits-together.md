@@ -14,6 +14,9 @@ So a change to what the service *is* belongs in its own repository, and a change
 | [omegaweb](omegaweb/index.md) | [omegaweb-next](https://github.com/vevcom/omegaweb-next) | `clusters/prod/omegaweb` | `omegaweb-next` |
 | [mail](mail/index.md) | [mail-infrastructure](https://github.com/vevcom/mail-infrastructure) | `clusters/prod/mail` | `mail` |
 | [chat](chat/index.md) | [chat-infrastructure](https://github.com/vevcom/chat-infrastructure) | `clusters/prod/chat` | `chat` |
+| [The docs server](docs-server.md) | None | `clusters/prod/docs` | `docs` |
+
+The docs server is the exception: it has no base, and its overlay holds the manifests themselves.
 
 The release a service runs at is the `ref` in its overlay's `kustomization.yaml`:
 
@@ -31,7 +34,7 @@ included. It is applied by hand once, and from then on git decides. What the dir
 - `root.yaml`, the root application itself.
 - `../../platform`, one `Application` per operator, see [The platform](platform.md).
 - `cluster.yaml`, an `Application` for the cluster-wide resources in `cluster/`.
-- `omegaweb.yaml`, `mail.yaml` and `chat.yaml`, one `Application` per service, which points at the
+- `omegaweb.yaml`, `mail.yaml`, `chat.yaml` and `docs.yaml`, one `Application` per service, which points at the
   service's overlay on `main`.
 
 Every application has `prune` and `selfHeal` on. So a resource removed from what an application deploys is
@@ -59,5 +62,6 @@ Within a service its own manifests decide the order:
 | omegaweb | The database, the secrets and the settings (-3), the migrations and the store volume (-1), then the app and the worker (0) |
 | mail | The secrets (-1), Stalwart and the webmail (0), then the job that applies the mail server's plans (1) |
 | chat | The database (-3), MAS's database in it (-2), the secrets (-1), then Synapse, MAS and the client (0) |
+| The docs server | Everything at once (0) |
 
 A step that fails stops the sync. So when a migration of omegaweb fails, the old pods keep serving.
