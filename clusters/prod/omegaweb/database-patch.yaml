@@ -12,7 +12,22 @@ spec:
           value: when_required
         - name: AWS_RESPONSE_CHECKSUM_VALIDATION
           value: when_required
-    # TEMPORARY: backups are off. The object store rejected writes for 26 days and pg_wal grew to
-    # 105G; with no archive configured Postgres recycles it. The backup block and
-    # database-backup.yaml come back, compressed and on a new destinationPath, once NTNU has
-    # raised the object quota.
+    backup:
+        retentionPolicy: 30d
+        barmanObjectStore:
+            # -v2: the first archive has a hole from when the store's object quota rejected writes.
+            destinationPath: s3://argo-prod-backup/omegaweb-next-db-v2
+            endpointURL: https://s3.trd1.stack.it.ntnu.no
+            # EC2 keys reach every bucket in the OpenStack project, so the store keys do.
+            s3Credentials:
+                accessKeyId:
+                    name: omegaweb-next-env
+                    key: STORE_S3_ACCESS_KEY_ID
+                secretAccessKey:
+                    name: omegaweb-next-env
+                    key: STORE_S3_SECRET_ACCESS_KEY
+            # Uncompressed, 30 days of WAL can reach 120G of the account's 400G.
+            wal:
+                compression: gzip
+            data:
+                compression: gzip
