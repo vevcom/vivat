@@ -19,7 +19,7 @@ configMapGenerator:
     - name: docs-refs
       literals:
           # omegaweb-next
-          - omegaweb=v26.8.0
+          - omegaweb=v26.8.1
           # mail-infrastructure
           - mail=v26.2.1
           # chat-infrastructure
