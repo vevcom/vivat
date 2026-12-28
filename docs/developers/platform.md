@@ -1,23 +1,33 @@
 # The platform
 
 What the services depend on is in `platform/`, the operators, and `cluster/`, the cluster-wide
-resources. Both are in sync wave -1, before the services.
+resources. Both are applied before the services.
 
 ## The operators
 
 Each file in `platform/` is an Argo CD `Application` that installs one upstream Helm chart.
 
-| File | Namespace | What it is for |
-|---|---|---|
-| `platform/cert-manager.yaml` | `cert-manager` | Gets the certificates of the ingresses from Let's Encrypt, and renews them |
-| `platform/cloudnative-pg.yaml` | `cnpg-system` | Runs the Postgres databases of omegaweb and chat, from the `Cluster` in each base, and makes their passwords |
-| `platform/phase-secrets-operator.yaml` | `phase-system` | Writes secrets from [Phase](https://phase.dev) into Kubernetes secrets, as each service's `PhaseSecret` says |
+| File | What it is for |
+|---|---|
+| `platform/cert-manager.yaml` | Gets the certificates of the ingresses from Let's Encrypt, and renews them |
+| `platform/cloudnative-pg.yaml` | Runs the Postgres databases of omegaweb and chat, from the `Cluster` in each base, and makes their passwords |
+| `platform/phase-secrets-operator.yaml` | Writes secrets from [Phase](https://phase.dev) into Kubernetes secrets, as each service's `PhaseSecret` says |
 
 **The chart versions are pinned**, as `targetRevision`, so an upgrade goes through a pull request like
 any other change. The Phase operator's image tag is set in the same file, and moves with the chart.
 
 Both clusters list `platform/` and follow `main`, so a merged upgrade reaches production and a
 [local cluster](clusters/local.md) alike.
+
+## Secrets from Phase
+
+omegaweb, mail and chat each have a Phase app of their own. The `phase-secret.yaml` in the service's overlay names that app and
+the Kubernetes secret the operator writes.
+
+**After a change in Phase, wait a minute before you restart what uses the secret**, or check that the Kubernetes secret has
+the new value. The operator reads Phase only so often, by `pollingInterval` in `phase-secret.yaml`, and a pod started before it
+has gets the old value. What to restart is on the page of each service's secrets: [omegaweb](omegaweb/secrets.md),
+[mail](mail/secrets.md) and [chat](chat/secrets.md).
 
 ## Certificates
 

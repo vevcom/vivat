@@ -1,10 +1,6 @@
 # DNS of the chat
 
-```
-chat.omega.ntnu.no.            A    <node ip>     # the client, and the server name
-matrix.chat.omega.ntnu.no.     A    <node ip>     # Synapse
-account.chat.omega.ntnu.no.    A    <node ip>     # MAS
-```
+Each of the chat's three [hosts](hosts.md) has an A record that points at the node.
 
 cert-manager issues a certificate per host once its record points here, see
 [Certificates](../platform.md#certificates).

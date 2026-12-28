@@ -1,10 +1,12 @@
 # Hosts and the server name
 
-| Host | What |
+The chat has three hosts. The ingresses in `clusters/prod/chat/kustomization.yaml` name them:
+
+| Ingress | What its host is for |
 |---|---|
-| `chat.omega.ntnu.no` | The client. Also the server name, so Synapse answers `/.well-known/matrix` on it |
-| `matrix.chat.omega.ntnu.no` | Synapse, as clients reach it |
-| `account.chat.omega.ntnu.no` | MAS, where users are sent to sign in |
+| `element` | The client. Also the server name, so Synapse answers `/.well-known/matrix` on it |
+| `synapse` | Synapse, as clients reach it |
+| `mas` | MAS, where users are sent to sign in |
 
 ## The server name
 
