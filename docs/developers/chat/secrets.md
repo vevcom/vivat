@@ -3,7 +3,8 @@
 **`MAS_ENCRYPTION_SECRET` can never change.** MAS encrypts what it stores with it.
 
 The chat app in Phase holds these keys, which the operator writes to the `chat-env` secret as set up in
-`clusters/prod/chat/phase-secret.yaml`. What each is for is in chat-infrastructure's README.
+`clusters/prod/chat/phase-secret.yaml`. What each is for is under chat-infrastructure's
+[The secrets](https://github.com/vevcom/chat-infrastructure/blob/main/docs/developers/installation.md#the-secrets).
 
 | Key | Made with | Restart after a change |
 |---|---|---|
