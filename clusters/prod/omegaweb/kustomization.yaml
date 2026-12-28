@@ -43,6 +43,9 @@ configMapGenerator:
           - CHAT_HOMESERVER_URL=http://synapse.chat:8008
           - CHAT_SERVER_NAME=chat.omega.ntnu.no
           - CHAT_MAS_URL=http://mas.chat:8081
+          # The docs server in clusters/prod/docs, as the app reaches it inside the cluster to show the
+          # docs at /docs: the Service and the namespace there, see docs/developers/docs-server.md.
+          - DOCS_URL=http://docs.docs
 
 images:
     - name: omegaweb-next

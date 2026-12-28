@@ -9,9 +9,9 @@ The server is `clusters/prod/docs`, in the namespace `docs`. No other repository
 holds the manifests themselves. It has no secrets, since the repositories are public, and no volume that outlives the
 pod, since everything in it comes from git.
 
-**The app does not read it yet.** It reads the server at the address in its setting `DOCS_URL`, and `/docs` is a 404
-while that is unset. The value will be `http://docs.docs`, among the `omegaweb-next-config` literals in
-`clusters/prod/omegaweb/kustomization.yaml`, once a release that has the `/docs` pages runs.
+**The app finds the server by its setting `DOCS_URL`**, among the `omegaweb-next-config` literals in
+`clusters/prod/omegaweb/kustomization.yaml`. It names the Service and the namespace of this overlay, so they change
+together. Without the setting `/docs` is a 404, which is how to take the docs off the site.
 
 ## The overlay
 
